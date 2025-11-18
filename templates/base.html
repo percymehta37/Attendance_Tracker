@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Tracker</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* Global Dark Mode */
+        body {
+            background: #0e0e13;
+            color: #f2f2f2;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .card {
+            background: #1a1a22;
+            border: 1px solid #2a2a33;
+            border-radius: 18px;
+            color: #fff;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #14141a !important;
+            border-bottom: 1px solid #222;
+        }
+
+        .navbar a, .navbar-brand {
+            color: #fff !important;
+            font-weight: 500;
+        }
+
+        /* Inputs */
+        .form-control, .form-select {
+            background: #111;
+            color: white;
+            border: 1px solid #333;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: #111;
+            border-color: #6d28d9;
+            box-shadow: 0 0 6px #6d28d9;
+            color: white;
+        }
+
+        /* ⭐ Make date-picker calendar icon visible in dark mode */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1) brightness(2);
+        }
+
+        /* Glowing Buttons */
+        .btn-glow {
+            background: linear-gradient(90deg, #6d28d9, #8b5cf6);
+            border: none;
+            color: white;
+            transition: 0.2s ease-in-out;
+            box-shadow: 0 0 8px rgba(109, 40, 217, 0.6);
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 16px rgba(139, 92, 246, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            border-color: #2563eb;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #2d2d39 !important;
+            border: 1px solid #444 !important;
+            color: white !important;
+        }
+
+        /* Table styling */
+        .table {
+            color: #fff;
+        }
+
+        .table thead {
+            background: #1f1f29;
+        }
+
+        .table tbody tr:hover {
+            background: #2b2b36;
+        }
+
+        /* Glow effect for borders */
+        .glow-border {
+            border: 1px solid #6d28d9;
+            box-shadow: 0 0 10px rgba(109, 40, 217, 0.5);
+        }
+    </style>
+
+</head>
+
+<body>
+
+<nav class="navbar navbar-light px-4 py-3 mb-4">
+    <a class="navbar-brand fw-bold" href="/">📘 Attendance Tracker</a>
+
+    <div>
+        {% if user.is_authenticated %}
+            <span class="me-3">Hello, <b>{{ user.username }}</b></span>
+            <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-primary btn-sm me-2">Login</a>
+            <a href="{% url 'signup' %}" class="btn btn-outline-primary btn-sm">Sign Up</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container">
+    {% block content %}
+    {% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-center mt-5">
+    <div class="card shadow p-4" style="width: 450px; border-radius: 15px;">
+
+        <h3 class="text-center mb-4 fw-bold">
+            ✏️ Edit Attendance
+        </h3>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Student (not editable) -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Student</label>
+                <input type="text" class="form-control" value="{{ record.user.username }}" disabled>
+            </div>
+
+            <!-- Date -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Date</label>
+                <input type="date" class="form-control" name="date" value="{{ record.date }}" required>
+            </div>
+
+            <!-- Subject -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Subject</label>
+                <select class="form-select" name="subject" required>
+                    <option value="Math" {% if record.subject == "Math" %}selected{% endif %}>Math</option>
+                    <option value="English" {% if record.subject == "English" %}selected{% endif %}>English</option>
+                    <option value="Science" {% if record.subject == "Science" %}selected{% endif %}>Science</option>
+                    <option value="History" {% if record.subject == "History" %}selected{% endif %}>History</option>
+                    <option value="Geography" {% if record.subject == "Geography" %}selected{% endif %}>Geography</option>
+                </select>
+            </div>
+
+            <!-- Status -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Status</label>
+                <select class="form-select" name="status" required>
+                    <option value="Present" {% if record.status == "Present" %}selected{% endif %}>Present</option>
+                    <option value="Absent" {% if record.status == "Absent" %}selected{% endif %}>Absent</option>
+                </select>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'attendance_list' %}" class="btn btn-secondary">
+                    ⬅ Back
+                </a>
+
+                <button class="btn btn-primary">
+                    💾 Save Changes
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}
