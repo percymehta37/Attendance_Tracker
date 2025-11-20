@@ -13,13 +13,16 @@
 
             <!-- Student -->
             <div class="mb-3">
-                <label class="form-label fw-semibold">Student</label>
-                <select class="form-select" name="user" required>
-                    {% for u in users %}
-                        <option value="{{ u.id }}">{{ u.username }}</option>
-                    {% endfor %}
-                </select>
-            </div>
+    <label class="form-label fw-semibold">Student</label>
+
+    <select class="form-select" name="user" required>
+        {% for u in users %}
+            <option value="{{ u.id }}" {% if u.id == request.user.id %}selected{% endif %}>
+                {{ u.username }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
 
             <!-- Date -->
             <div class="mb-3">
