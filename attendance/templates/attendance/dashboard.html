@@ -34,10 +34,26 @@
 
 </div>
 
-<hr class="my-5" style="border-color: #333;">
+{# Overall attendance warning: show when overall_needed > 0 #}
+{% if overall_needed and overall_needed > 0 %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="alert alert-danger d-flex align-items-center" role="alert">
+                <strong class="me-2">Warning:</strong>
+                <div>
+                    Your overall attendance is low. Attend <strong>{{ overall_needed }}</strong>
+                    more {{ overall_needed|pluralize:"class,classes" }} to reach 75%.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<hr class="my-1" style="border-color: #333;">
 
-<div class="text-center mt-5 mb-5">
-    <a href="{% url 'attendance_list' %}" class="btn btn-glow btn-lg px-5">
+<div class="text-center mt-2 mb-5">
+    <a href="{% url 'attendance_list' %}" class="btn btn-glow btn-lg px-5 mx-3">
         View Attendance Records
     </a>
     <a href="{% url 'add_attendance' %}" class="btn btn-glow btn-lg px-5">
@@ -48,12 +64,12 @@
 <h4 class="fw-bold mb-4 text-center" style="color:#8b5cf6;">Attendance by Subject</h4>
 
 <div class="container mt-4">
-    <div class="row g-4 justify-content-center">
+    <div class="row g-4 justify-content-center align-items-stretch">
 
-        {% for s in subject_counts %}
-        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    {% for s in subject_required %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
 
-            <div class="p-4 text-center shadow"
+            <div class="p-4 text-center shadow d-flex flex-column justify-content-between w-100"
                  style="
                     backdrop-filter: blur(12px);
                     -webkit-backdrop-filter: blur(12px);
@@ -67,14 +83,28 @@
                     {{ s.subject }}
                 </h5>
 
-                {% if s.percent >= 75 %}
-                    <h2 class="fw-bold" style="color:#4ade80;">
-                        {{ s.percent }}%
-                    </h2>
-                {% else %}
-                    <h2 class="fw-bold" style="color:#f87171;">
-                        {{ s.percent }}%
-                    </h2>
+                {# Middle area: center the percentage vertically between title and warning #}
+                <div class="d-flex align-items-center justify-content-center flex-grow-1">
+                    {% if s.percent >= 75 %}
+                        <h2 class="fw-bold mb-0" style="color:#4ade80;">
+                            {{ s.percent }}%
+                        </h2>
+                    {% else %}
+                        <h2 class="fw-bold mb-0" style="color:#f87171;">
+                            {{ s.percent }}%
+                        </h2>
+                    {% endif %}
+                </div>
+
+                {# Subject-level warning: show small yellow alert when required > 0 #}
+                {% if s.required and s.required > 0 %}
+                <div class="mt-3">
+                    <div class="alert alert-warning py-2 mb-0" role="alert" style="font-size:0.9rem;">
+                        <strong>Low:</strong>
+                        Attend <strong>{{ s.required }}</strong>
+                        more {{ s.required|pluralize:"class,classes" }} to reach 75%.
+                    </div>
+                </div>
                 {% endif %}
 
             </div>
