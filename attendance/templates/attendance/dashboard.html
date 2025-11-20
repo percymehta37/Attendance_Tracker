@@ -53,13 +53,16 @@
 <hr class="my-1" style="border-color: #333;">
 
 <div class="text-center mt-2 mb-5">
-    <a href="{% url 'attendance_list' %}" class="btn btn-glow btn-lg px-5 mx-3">
-        View Attendance Records
-    </a>
-    <a href="{% url 'add_attendance' %}" class="btn btn-glow btn-lg px-5">
+    <div class="d-flex flex-column flex-md-row justify-content-center align-items-center">
+        <a href="{% url 'attendance_list' %}" class="btn btn-glow btn-lg px-5 mx-md-3 my-2">
+            View Attendance Records
+        </a>
+        <a href="{% url 'add_attendance' %}" class="btn btn-glow btn-lg px-5 my-2">
             ➕ Add Attendance
         </a>
+    </div>
 </div>
+
 
 <h4 class="fw-bold mb-4 text-center" style="color:#8b5cf6;">Attendance by Subject</h4>
 
