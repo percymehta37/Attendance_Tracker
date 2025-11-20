@@ -15,10 +15,18 @@ class AttendanceRecord(models.Model):
         ("Absent", "Absent"),
     ]
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        null=True,      # allow NULL in DB
+        blank=True,     # allow empty in forms
+        default=None
+    )
+
     date = models.DateField()
     subject = models.CharField(max_length=100, choices=SUBJECT_CHOICES)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES)
 
     def __str__(self):
-        return f"{self.user.username} - {self.subject} - {self.date}"
+        username = self.user.username if self.user else "No User"
+        return f"{username} - {self.subject} - {self.date}"

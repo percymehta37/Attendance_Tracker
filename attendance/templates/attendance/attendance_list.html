@@ -1,59 +1,152 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="container mt-4">
+<style>
+  :root{
+    --bg:#0f1724;
+    --card:#0b1220;
+    --muted:#94a3b8;
+    --accent:linear-gradient(90deg,#6366f1 0%,#06b6d4 100%);
+    --glass: rgba(255,255,255,0.03);
+  }
 
-    <h2 class="text-center fw-bold mb-4">📋 Attendance Records</h2>
+  .attendance-wrapper{padding:2.5rem 1rem;max-width:1100px;margin:0 auto}
+  .hero{
+    background:var(--glass);
+    border-radius:14px;padding:1.25rem;display:flex;gap:1rem;align-items:center;justify-content:space-between;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.03)
+  }
+  .title h2{margin:0;font-weight:700;font-size:1.25rem}
+  .title p{margin:0;color:var(--muted);font-size:0.95rem}
 
-    <div class="text-end mb-3">
-        <a href="{% url 'add_attendance' %}" class="btn btn-success">
-            ➕ Add Attendance
-        </a>
+  .btn-gradient{background-image:var(--accent);color:white;border:0;border-radius:10px;padding:.45rem .75rem;box-shadow:0 6px 18px rgba(3,7,18,0.5)}
+  .card-modern{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:1rem;border:1px solid rgba(255,255,255,0.03)}
+
+  .search-input{min-width:220px;border-radius:10px;padding:.45rem .6rem;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+  .controls{display:flex;gap:.5rem;align-items:center}
+
+  table.modern-table{width:100%;border-collapse:collapse}
+  table.modern-table thead th{background:transparent;color:var(--muted);font-weight:600;text-transform:uppercase;padding:.75rem .5rem;font-size:.78rem}
+  table.modern-table tbody td{padding:.85rem .5rem;border-top:1px solid rgba(255,255,255,0.02);vertical-align:middle}
+  tr:hover td{background:rgba(255,255,255,0.015)}
+
+  .badge-present{background:linear-gradient(90deg,#10b981,#34d399);color:#042014;padding:.45rem .7rem;border-radius:999px;font-weight:700}
+  .badge-absent{background:linear-gradient(90deg,#ef4444,#f97316);color:#2b0b00;padding:.45rem .7rem;border-radius:999px;font-weight:700}
+
+  .actions .btn{border-radius:8px;padding:.35rem .55rem;font-size:.85rem}
+
+  @media (max-width:767.98px){
+    .hero{flex-direction:column;align-items:flex-start}
+    .controls{width:100%;justify-content:space-between}
+    .search-input{flex:1;margin-right:.5rem}
+  }
+
+  .empty-state{padding:2rem;text-align:center;color:var(--muted)}
+
+  body{background:var(--bg);color:#e6eef8}
+</style>
+
+<div class="attendance-wrapper">
+  <div class="hero">
+    <div class="title">
+      <h2>📋 Attendance Record</h2>
     </div>
 
-    <div class="card shadow-sm p-4">
-        <table class="table table-hover table-bordered align-middle">
-            <thead class="table-primary">
-                <tr class="text-center">
-                    <th>Name</th>
-                    <th>Date</th>
-                    <th>Subject</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+    <div class="controls">
+      <input id="att-search" class="search-input" placeholder="Search name or subject" />
+      <a href="{% url 'add_attendance' %}" class="btn-gradient"> Add Attendance</a>
+    </div>
+  </div>
 
-            <tbody>
-            {% for rec in records %}
-                <tr class="text-center">
-                    <td class="fw-semibold">{{ rec.user.username }}</td>
-                    <td>{{ rec.date }}</td>
-                    <td>{{ rec.subject }}</td>
+  <div class="mt-3 card-modern">
+    <div class="table-responsive d-none d-md-block">
+      <table class="modern-table">
+        <thead>
+          <tr>
 
-                    <td>
-                        {% if rec.status == "Present" %}
-                            <span class="badge bg-success px-3 py-2">Present</span>
-                        {% else %}
-                            <span class="badge bg-danger px-3 py-2">Absent</span>
-                        {% endif %}
-                    </td>
-
-                    <td>
-                        <a href="{% url 'edit_attendance' rec.pk %}" class="btn btn-sm btn-warning">Edit</a>
-                        <a href="{% url 'delete_attendance' rec.pk %}" class="btn btn-sm btn-danger">Delete</a>
-                    </td>
-                </tr>
-            {% empty %}
-                <tr>
-                    <td colspan="5" class="text-center text-muted">
-                        No attendance records found.
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+            <th style="width:18%">Date</th>
+            <th style="width:28%">Subject</th>
+            <th style="width:12%">Status</th>
+            <th style="width:14%" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="att-table-body">
+          {% for rec in records %}
+            <tr class="att-row" data-name="{{ rec.user.username|lower }}" data-subject="{{ rec.subject|lower }}">
+              
+              <td>{{ rec.date }}</td>
+              <td>{{ rec.subject }}</td>
+              <td>
+                {% if rec.status == "Present" %}
+                  <span class="badge-present">Present</span>
+                {% else %}
+                  <span class="badge-absent">Absent</span>
+                {% endif %}
+              </td>
+              <td class="text-end actions">
+                <a href="{% url 'edit_attendance' rec.pk %}" class="btn btn-sm btn-light">Edit</a>
+                <a href="{% url 'delete_attendance' rec.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">No attendance records found.</div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
 
+    <div class="d-block d-md-none">
+      <div id="att-card-list">
+        {% for rec in records %}
+          <div class="mb-3" data-name="{{ rec.user.username|lower }}" data-subject="{{ rec.subject|lower }}">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:.9rem;border-radius:10px;background:rgba(255,255,255,0.02);">
+              <div>
+                <div style="font-weight:700">{{ rec.user.username }}</div>
+                <div style="font-size:.85rem;color:var(--muted)">{{ rec.subject }} • {{ rec.date }}</div>
+              </div>
+              <div style="text-align:right">
+                {% if rec.status == "Present" %}
+                  <div class="badge-present">Present</div>
+                {% else %}
+                  <div class="badge-absent">Absent</div>
+                {% endif %}
+                <div style="margin-top:.6rem;display:flex;gap:.4rem;justify-content:flex-end">
+                  <a href="{% url 'edit_attendance' rec.pk %}" class="btn btn-sm btn-light">Edit</a>
+                  <a href="{% url 'delete_attendance' rec.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty-state">No attendance records found.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
 </div>
+
+<script>
+  (function(){
+    const search = document.getElementById('att-search');
+    if(!search) return;
+    function norm(s){return (s||'').toString().trim().toLowerCase();}
+    search.addEventListener('input', function(){
+      const q = norm(this.value);
+      document.querySelectorAll('.att-row').forEach(row=>{
+        const name = norm(row.dataset.name);
+        const subject = norm(row.dataset.subject);
+        row.style.display = (q===''||name.includes(q)||subject.includes(q)) ? '' : 'none';
+      });
+      document.querySelectorAll('#att-card-list > div').forEach(card=>{
+        const name = norm(card.dataset.name);
+        const subject = norm(card.dataset.subject);
+        card.style.display = (q===''||name.includes(q)||subject.includes(q)) ? '' : 'none';
+      });
+    });
+  })();
+</script>
 
 {% endblock %}

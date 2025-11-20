@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
 from django.db.models import Count
 from .models import AttendanceRecord
-
+from django.db.models import Q
 
 # ------------------------------
 # DASHBOARD VIEW
@@ -14,11 +14,37 @@ def dashboard(request):
     absent = next((x["total"] for x in status_counts if x["status"] == "Absent"), 0)
 
     subject_counts = AttendanceRecord.objects.values("subject").annotate(total=Count("subject"))
+    #hiii
+    subject_data = AttendanceRecord.objects.values("subject").annotate(
+        total=Count("id"),
+        present_count=Count("id", filter=Q(status="Present")),
+    )
 
+    subject_counts = []
+    for s in subject_data:
+        total_subj = s["total"]
+        present_subj = s["present_count"]
+
+        if total_subj > 0:
+            percent_subj = round((present_subj / total_subj) * 100, 2)
+        else:
+            percent_subj = 0
+
+        subject_counts.append({
+            "subject": s["subject"],
+            "percent": percent_subj,
+        })
+    #hiiii
+    total = present + absent
+    if total > 0:
+        percent = round((present / total) * 100, 2)
+    else:
+        percent = 0
     return render(request, "attendance/dashboard.html", {
         "present": present,
         "absent": absent,
         "subject_counts": subject_counts,
+        "percent": percent,
     })
 
 
